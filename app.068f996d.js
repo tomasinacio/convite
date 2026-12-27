@@ -1,19 +1,34 @@
 (function(){
   var T = {
-    'pt-PT': {seal:'Toca para abrir', skip:'Saltar', kicker:'TODO(user) · frase de abertura', join:'e', date:'10 de julho de 2027', card:'Convite', again:'Fechar e ver de novo'},
-    'en':    {seal:'Tap to open', skip:'Skip', kicker:'TODO(user) · opening line', join:'and', date:'10 July 2027', card:'Invitation', again:'Close and replay'},
-    'es':    {seal:'Toca para abrir', skip:'Saltar', kicker:'TODO(user) · frase de apertura', join:'y', date:'10 de julio de 2027', card:'Invitación', again:'Cerrar y repetir'}
+    'pt-PT': {seal:'Toca para abrir', kicker:'Com alegria, convidamo-vos para o nosso casamento', join:'e', date:'10 de julho de 2027', card:'Convite', envLoading:'A abrir o vosso convite…'},
+    'en':    {seal:'Tap to open', kicker:'With joy, we invite you to our wedding', join:'and', date:'10 July 2027', card:'Invitation', envLoading:'Opening your invitation…'},
+    'es':    {seal:'Toca para abrir', kicker:'Con alegría, os invitamos a nuestra boda', join:'y', date:'10 de julio de 2027', card:'Invitación', envLoading:'Abriendo vuestra invitación…'}
   };
+  /* FAKE: the kicker (opening line) is a v16 draft for the couple to approve (rsvp/comps/REPLACE-ME.md) */
   var code = new URLSearchParams(location.search).get('lang') || 'pt-PT';
   if (!T[code]) code = 'pt-PT';
   var t = T[code];
   document.documentElement.lang = code;
   if (new URLSearchParams(location.search).get('sharp') === '1') document.documentElement.classList.add('sharp');
   document.querySelectorAll('[data-i18n]').forEach(function(el){ el.textContent = t[el.getAttribute('data-i18n')]; });
+  /* 2026-11-15: the opening line wraps on a phone; a hyphenated word (convidamo-vos) is kept whole, never split at its hyphen */
+  (function(k){ if (!k) return; var s = k.textContent, re = /\S+-\S+/g, m, at = 0; k.textContent = '';
+    while ((m = re.exec(s))) { k.appendChild(document.createTextNode(s.slice(at, m.index)));
+      var w = document.createElement('span'); w.className = 'nw'; w.textContent = m[0]; k.appendChild(w); at = m.index + m[0].length; }
+    k.appendChild(document.createTextNode(s.slice(at))); })(document.querySelector('#names .kicker'));
 
   var $ = function(s, r){ return (r || document).querySelector(s); }, $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
-  var page = $('#page'), sheet = $('#sheet'), seal = $('#seal'), skip = $('#skip'), names = $('#names'), light = $('#light');
-  names.setAttribute('aria-label', t.card);
+  var page = $('#page'), sheet = $('#sheet'), seal = $('#seal2d'), names = $('#names'), light = $('#light');
+  /* 2026-11-26 (A11Y findings 2 and 3, guardian 8): the closed envelope is named "Convite" in the page's language, the names
+     block by its own heading (two landmarks, two names); the title and the share lines follow the language (crawlers read
+     the pt-PT text in the HTML; this only keeps the open page consistent) */
+  (function(){ var env = document.getElementById('env'); if (env) env.setAttribute('aria-label', t.card);
+    var who = 'Maya ' + t.join + ' Tomás', line = who + ' · ' + t.date + ' · Quinta do Grilo, Milharado';
+    var loc = {'pt-PT':'pt_PT', 'en':'en_GB', 'es':'es_ES'}[code];
+    document.title = who;
+    [['name','description',line],['property','og:description',line],['name','twitter:description',line],['property','og:title',who],['name','twitter:title',who],['property','og:locale',loc]]
+      .forEach(function(m){ var e = document.querySelector('meta[' + m[0] + '="' + m[1] + '"]'); if (e) e.setAttribute('content', m[2]); }); })();
+  var nameH = $('#names-h');   /* the post-opening focus target: a screen reader reads "Maya e Tomás, heading level 1" */
   var liteMotion = document.documentElement.classList.contains('lite-motion');
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var timers = [];
@@ -29,13 +44,16 @@
   /* v14: the hero printed inside the letter (see .print): a copy of the names block, hidden from assistive technology */
   (function(){
     var c = names.cloneNode(true);
-    c.removeAttribute('id'); c.removeAttribute('tabindex'); c.removeAttribute('aria-label');
+    c.removeAttribute('id'); c.removeAttribute('tabindex'); c.removeAttribute('aria-label'); c.removeAttribute('aria-labelledby');
+    c.querySelectorAll('[tabindex]').forEach(function(n){ n.removeAttribute('tabindex'); });
     c.querySelectorAll('.glint, .vh').forEach(function(n){ n.remove(); });
     c.querySelectorAll('[id]').forEach(function(n){ n.removeAttribute('id'); });
     $('#print').appendChild(c);
   })();
 
   /* ---- the timeline, seconds from the tap [CH] one lead at a time; full table in V10-NOTES.md ----
+     v16: the folds open by 1.85 s, the sheet is gone at 2.45 s, the meadow and branches land 1.9 to 4.45 s, Skip leaves at
+     4.8 s (the CSS has the table); the older v10 notes below are history.
      0 to .10 press; 0 the seal cracks, .06 to .42 twine and label go; .16 to 1.46 top fold + sheet; 1.04 to 2.20 bottom fold;
      1.70 to 2.50 the world comes up under the sheet (margins turn to paper, the sky widens); 2.20 to 2.90 the sheet dissolves;
      2.40 panel glaze; 2.55 opening line; 2.85 to 3.85 names by glyph advance (lift between lines); 3.95/4.07/4.15 date,
@@ -86,7 +104,7 @@
          while the letter waits, so their first callbacks and the near art's decode happen before the tap */
       watch(); ambObserve();
       /* the seal halves and the flaps' faces too: they first show at the tap */
-      $$('.world .art:not([data-lazy]), .world .in:not([data-lazy]), .sheet .half, .sheet .face, .mid-sky, .mid-sky i').forEach(function(el){
+      $$('.world .art:not([data-lazy]), .world .in:not([data-lazy]), .world2 .art:not([data-lazy]), .sheet .half, .sheet .face, .mid-sky, .mid-sky i').forEach(function(el){
         var m = /url\("?([^")]+)"?\)/.exec(getComputedStyle(el).backgroundImage);
         if (m) { var im = new Image(); im.src = m[1]; if (im.decode) im.decode().catch(function(){}); }
       });
@@ -125,7 +143,7 @@
     leave.observe(names);
     /* the dogs come in when a third of the group is in view */
     seenDogs = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add('seen'); seenDogs.unobserve(e.target); } }); }, {threshold:.3});
-    seenDogs.observe(dogs);
+    if (dogs) seenDogs.observe(dogs);
   }
 
   /* ---- open ---- */
@@ -134,28 +152,22 @@
     stopLight(); seal.classList.add('pressed'); warm();
     page.classList.add('opened'); sheet.classList.add('is-open', 'crack');
     /* v15 (critic 4): the press and the crack own the tap frame; the reveal's ~120 animations are created two frames later */
-    if (reduce) page.classList.add('go');
-    else requestAnimationFrame(function(){ requestAnimationFrame(function(){ page.classList.add('go'); }); });
+    /* v16: the five late pieces (clouds, swallows, bindweed; :root.warm2) are fetched from here, they come in from 2.4 s */
+    if (reduce) { page.classList.add('go'); document.documentElement.classList.add('warm2'); }
+    else requestAnimationFrame(function(){ requestAnimationFrame(function(){ page.classList.add('go'); document.documentElement.classList.add('warm2'); }); });
     timeOnce();
     seal.disabled = true;
+    setTimeout(function(){ seal.hidden = true; }, reduce ? 0 : 450);   /* v16 fix pass: the pressed seal leaves the layout */
     if (reduce) { sheet.classList.add('instant'); finish(true); return; }
-    later(function(){ names.focus({preventScroll:true}); }, 3200);
-    later(sweep, 7200);   /* after the reveal: pause the loops of every piece that is out of view */
-    /* Skip leaves on the animation clock, not a timer, so it always matches the reveal it skips (a timer let it leave
-       early whenever the animation clock ran slower than the wall clock, as in slowed captures): v14: held to 6.9 s, out by 7.0 s, as the reveal ends */
-    skipExit = skip.animate([{opacity:1}, {opacity:1, offset:.98}, {opacity:0}], {duration:7000, fill:'forwards'});
-    skipExit.finished.then(function(){ skip.classList.add('out'); skip.hidden = true; skipExit.cancel(); skipExit = null; }, function(){});
+    later(function(){ nameH.focus({preventScroll:true}); }, 2400);   /* v16: was 3.2 s */
+    later(sweep, 5000);   /* after the reveal: pause the loops of every piece that is out of view (v16: was 7.2 s) */
   }
-  var skipExit = null;
   function finish(now){
-    if (skipExit) { skipExit.cancel(); skipExit = null; }
     if (!sheet.classList.contains('is-open')) { sheet.classList.add('instant'); open(); }
     hurry(document.getAnimations());
     if (!near) watch();
-    swept = false;    names.focus({preventScroll:true});
+    swept = false;    nameH.focus({preventScroll:true});
     timers.forEach(clearTimeout); timers = [];
-    skip.classList.add('out');
-    setTimeout(function(){ skip.hidden = true; }, now ? 0 : 300);
     setTimeout(sweep, 400);
   }
 
@@ -191,20 +203,5 @@
     leaf.style.setProperty('--sa', (2.2 + Math.random() * 1.4).toFixed(2));
   });
   seal.addEventListener('click', function(){ open(); });
-  skip.addEventListener('click', function(){ finish(false); });
 
-  /* prototype only: close and replay */
-  $('#again').addEventListener('click', function(){
-    timers.forEach(clearTimeout); timers = [];
-    dogs.classList.remove('seen');
-    if (seenDogs) seenDogs.observe(dogs);
-    window.scrollTo(0, 0);
-    sheet.classList.add('instant');
-    sheet.classList.remove('is-open', 'crack'); page.classList.remove('opened', 'go');
-    seal.classList.remove('pressed'); seal.disabled = false;
-    skip.hidden = false; skip.classList.remove('out');
-    if (skipExit) { skipExit.cancel(); skipExit = null; }
-    seal.focus({preventScroll:true});
-    requestAnimationFrame(function(){ requestAnimationFrame(function(){ sheet.classList.remove('instant'); }); });
-  });
 })();

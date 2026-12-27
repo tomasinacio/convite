@@ -1,0 +1,292 @@
+/* Information sections. Every rule is scoped to .info-wrap, .info, .isec or .foot-flora. Same tokens, type roles, card
+   and prop hooks as the RSVP (rsvp.css); the buttons are their own family since 2026-11-15 (the azulejo cards, .ibtn
+   below; the RSVP keeps its pills); the paper is the body's (one tile, one phase).
+   Colours: palette tokens only (SPEC Derived), plus the two azulejo blues sampled from the painted names plaque
+   (--az-ink #1B2556, --az-cobalt #344680), used only on azulejo-linked things (the address plaque) and focus rings.
+   2026-11-14, rsvp/comps/REVIEW-DOLCE-VITA.md: one centred axis like the face; a spacing scale; sections separated by space
+   and painted pieces, not hairlines; the face's 440 pixel column on wide screens; props at the face's own scale. */
+html.js .info-wrap:not(.info-on){display:none}
+.info-wrap,.rsvp-wrap{--pu:calc(min(100vw, 440px) / 100)}   /* the face's u, for every prop on both wrappers (R13: the foot was 0 tall) */
+.foot-flora{--ease:cubic-bezier(.22,.8,.24,1);--ease-sine:cubic-bezier(.37,0,.63,1)}   /* the foot sits outside .info and .rsvp: without these its
+   entrance and sway shorthands were invalid, so its props stayed at opacity 0 (2026-11-14) */
+.info-wrap{overflow-x:clip}   /* props bleed to the screen edge, never past it */
+.info{
+  --paper:#F6EFDF;--ink:#3B2F25;--olive:#4F5F2E;--brown:#6B4F34;--twine:#B8946A;--az-ink:#1B2556;--az-cobalt:#344680;
+  --edge-a:rgb(107 79 52 / .4);--rule-a:rgb(107 79 52 / .26);
+  --script:'Allura',cursive;--serif:'EB Garamond',Georgia,'Times New Roman',serif;
+  --ease:cubic-bezier(.22,.8,.24,1);--ease-sine:cubic-bezier(.37,0,.63,1);
+  --gx:1.25rem;   /* side gutter */
+  /* spacing scale (DESIGN-SPEC section 4): 8, 16, 24, 36, 48, 64 pixels; --sec is the air at the top and the foot of every
+     section: 60 pixels on a phone, 84 on a wide screen, so 120 to 168 pixels between two sections, the painted pieces
+     filling part of it (2026-11-15: the user found every gap "a bit too far apart"; was 72, and 88 before that) */
+  --s1:.5rem;--s2:1rem;--s3:1.5rem;--s4:2.25rem;--s5:3rem;--s6:4rem;
+  --sec:clamp(3.75rem, 2.5rem + 5vw, 5.25rem);
+  position:relative;max-width:calc(440px + var(--gx) * 2);margin:0 auto;padding:0 var(--gx);color:var(--ink);font:400 1.125rem/1.55 var(--serif);text-align:center}
+.info *,.info *::before,.info *::after{box-sizing:border-box}
+.info :focus-visible{outline:3px solid var(--az-cobalt);outline-offset:3px;border-radius:6px}
+.info .ivh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}   /* for screen readers only */
+
+/* ---------- section anatomy, one for all: kicker, script head in olive, a short twine rule, the content; all centred ---------- */
+.isec{position:relative;padding:var(--sec) 0}
+.isec>*:not(.lv){position:relative;z-index:1}
+/* Como chegar, right under the wall (user, 2026-11-15): "Como chegar should be closer to the dogs. That space is too big" (its
+   top air --s4, 36 px, with world 2's tail 2.5u under the posy: the paws to the head about 67 px, was 120); and "O dia should also
+   be a little higher" (its foot air 40% of --sec: the buttons to the schedule's kicker about 84 px, was 120). The other gaps keep --sec */
+.i-where{padding-bottom:calc(var(--sec) * .4)}
+/* (2026-11-15) the story is now the first section under the wall, so it takes the close top air (--s4) that Como chegar had */
+.i-story{padding-top:var(--s4)}
+.ikick{margin:0;padding-left:.28em;font-size:.8125rem;font-weight:500;letter-spacing:.28em;line-height:1.5;text-transform:uppercase;color:var(--brown)}
+.ih{margin:.25rem 0 0;font:400 clamp(3rem,15vw,4.25rem)/1.05 var(--script);color:var(--olive)}
+.ihead::after{content:"";display:block;width:4rem;height:1px;margin:1.25rem auto 0;background:var(--twine)}
+.itext{max-width:26rem;margin:var(--s4) auto 0;color:var(--brown);font-size:1.1875rem;line-height:1.6}
+
+/* the one pause between sections: the small painted tile between two twine hairlines (the tile shows three times: here, on the
+   map button below and on the RSVP card) */
+.idiv{display:block;width:6rem;height:1px;margin:0 auto;background:var(--twine)}
+.idiv.tiled{display:flex;align-items:center;gap:1rem;width:auto;max-width:15rem;height:auto;margin-block:var(--s4);background:none}   /* air of its own */
+.idiv.tiled::before,.idiv.tiled::after{content:"";flex:1;height:1px;background:var(--twine)}
+.idiv.tiled i{flex:none;width:2.75rem;height:2.75rem;border-radius:2px;background:url(img/az-tile.2a4f5096.webp) 0 0/100% 100% no-repeat;
+  box-shadow:1px 1px 1.5px rgb(107 79 52 / .22),2px 3px 8px rgb(107 79 52 / .08)}
+
+/* buttons (2026-11-15, Maya; the user's picks: "two equal buttons, azulejo card style", then, round 2, the tile on the map
+   button only): each is a small card on the one paper, the radius of the cards, choices and inputs (14 px), the input edge
+   (brown 72 %: 3.47:1, a control's edge), the words on the axis in the questions' role (EB Garamond 500, 19 px, ink
+   11.32:1). One width (20rem), 56 px tall (the send button's and the question rows' height), stacked. The map button alone
+   carries the page's small painted tile at its left (az-tile.webp: no new bytes; .ibtn-tile), its words still on the axis.
+   Was: an olive pill and a brown-edged pill, side by side, line icons. The IBAN copy button is the same card, with no card
+   round it (the gift block lost its outline: no card inside a card) */
+.iacts{display:flex;flex-direction:column;gap:.75rem;width:min(100%, 20rem);margin:var(--s4) auto 0}
+.ibtn{display:flex;align-items:center;justify-content:center;width:100%;min-height:3.5rem;padding:.5rem .75rem;
+  border:1px solid rgb(107 79 52 / .72);border-radius:14px;background:transparent;color:var(--ink);font:500 1.1875rem/1.25 var(--serif);
+  text-align:center;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:scale .16s var(--ease),background-color .2s linear}
+.ibtn-tile{display:grid;grid-template-columns:2.25rem 1fr 2.25rem;column-gap:.75rem}
+.ibtn-tile::before{content:"";width:2.25rem;height:2.25rem;border-radius:2px;background:url(img/az-tile.2a4f5096.webp) 0 0/100% 100% no-repeat;
+  box-shadow:1px 1px 1.5px rgb(107 79 52 / .22),2px 3px 8px rgb(107 79 52 / .08)}
+.ibtn-tile::after{content:""}   /* the empty third column keeps the words on the page's axis */
+.ibtn:active{scale:.98}
+.ibtn[hidden]{display:none}
+.info .ibtn:focus-visible{border-radius:14px}   /* the ring follows the card (the generic ring rounds to 6 px) */
+.iban .ibtn{width:min(100%, 20rem);margin:.25rem auto 0}
+@media (hover:hover) and (pointer:fine){.ibtn:hover{background:rgb(107 79 52 / .06)}}   /* ink on it 10.4:1 */
+@media (max-width:340px){.ibtn-tile{grid-template-columns:2.25rem 1fr;text-align:left}.ibtn-tile::after{content:none}}   /* 200% zoom: the words take the room */
+
+/* card: the RSVP's .card, a brown hairline on the same paper (no lighter fill: one paper). The IBAN block keeps the box but not the
+   outline (round 2, 2026-11-15: its copy button is a card, and a card inside a card read twice) */
+.icard{max-width:22rem;margin:var(--s4) auto 0;padding:1.75rem 1.25rem;border:1px solid var(--edge-a);border-radius:14px;background:transparent}
+.icard.iban{padding:0;border:0;border-radius:0}
+
+/* ---------- where: a plaque framed in painted barra tiles (comps/art/v16/plaque-address.webp: the same cobalt hand as
+   the names plaque, a different and simpler frame); since 2026-11-14 it follows the countdown (PLACEMENT-DECISIONS.md) ---------- */
+.plaque{position:relative;width:min(100%, calc(var(--pu) * 92));margin:var(--s4) auto 0;aspect-ratio:1200/497;container-type:inline-size;
+  background:url(img/plaque-address.34bd6d86.webp) 0 0/100% 100% no-repeat;box-shadow:1px 2px 2px rgb(107 79 52 / .2),3px 6px 14px rgb(107 79 52 / .1)}
+.plaque address{position:absolute;left:14%;right:14%;top:27%;bottom:27%;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  font-style:normal;font-family:var(--serif);color:var(--az-ink);line-height:1.12}
+/* the street as the hero sets its proper names (2026-11-16, consistency red team): roman capitals, weight 500, tracked .1em,
+   the tiles' cobalt; it wraps inside the plaque's field at 200% zoom */
+.plaque address span:first-child{font-weight:500;font-size:max(.8125rem, 4.6cqw);letter-spacing:.1em;padding-left:.1em;text-transform:uppercase;text-align:center}
+.plaque address span+span{margin-top:.3em;font-size:max(.875rem, 5cqw);letter-spacing:.14em;font-variant-numeric:lining-nums}
+
+/* ---------- countdown, the last section (2026-11-15): three figures in olive, twine hairlines between them; numbers only.
+   2026-11-15 (user: "the grapes should have gone with the countdown ... the words above the countdown should be between the
+   wheats and grapes"): its title (kicker and head) sits between the face's grapevine, hanging in from the top left with its
+   grapes beside the words, and the face's wheat rising at the right (props below). The dogs went back to the wall (user);
+   the numbers close the section, then the fly agarics and the rodape ---------- */
+html:not(.js) .i-count{display:none}
+.info-last{overflow-x:clip}   /* the vine and the wheat bleed to the screen edge, never past it (the dogs' box here made the page 8 px too wide) */
+.iclock{display:flex;justify-content:center;margin:var(--s4) auto 0}
+.iclock p{flex:0 1 7rem;margin:0;padding:0 .5rem;display:flex;flex-direction:column;align-items:center}
+.iclock p+p{border-left:1px solid var(--twine)}
+.iclock .n{font:400 clamp(2.5rem,12vw,3.25rem)/1 var(--serif);color:var(--olive);font-variant-numeric:tabular-nums lining-nums}
+.iclock .u{margin-top:.55rem;padding-left:.2em;font-size:.8125rem;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--brown)}
+@media (max-width:340px){.iclock{flex-wrap:wrap;gap:.75rem 0}.iclock p+p{border-left:0}}   /* 200% zoom: the figures wrap */
+
+/* ---------- 3. schedule: a centred order of the day, as a printed programme: the time in small capitals (the face's
+   village role) over the moment (the face's place role), a twine thread between the moments ---------- */
+.sched{list-style:none;max-width:22rem;margin:var(--s4) auto 0;padding:0}
+.sched li{display:flex;flex-direction:column;align-items:center}
+.sched li+li::before{content:"";display:block;width:1px;height:1.25rem;margin:.5rem 0;background:var(--twine)}
+.sched .t{padding-left:.24em;font-size:.8125rem;font-weight:500;letter-spacing:.24em;line-height:1.5;text-transform:uppercase;color:var(--brown);
+  font-variant-numeric:tabular-nums lining-nums}
+.sched .m{margin-top:.1rem;font-size:1.375rem;line-height:1.3;color:var(--ink)}
+
+/* ---------- 1. our story (2026-11-15, user; the Mediterranean demo's timeline adapted, structure only): an ordered list on
+   the one axis. Each moment: the time slot in the small-capital role (the schedule's), the moment's head in the card-head
+   script role (Allura, olive, 2.25 to 2.75rem), one short line in the lead role (brown, 19 px). Between moments a twine
+   thread with a small knot on it (a 9 px twine ring on the paper): the demo's dot, made of the page's own twine, so it reads
+   as one string running down the page, not as a second schedule (whose thread has no knot). CSS only: no new bytes ---------- */
+.story{list-style:none;max-width:24rem;margin:var(--s4) auto 0;padding:0}
+.story li{display:flex;flex-direction:column;align-items:center}
+.story li+li::before{content:"";display:block;width:9px;height:2rem;margin:.5rem 0 .6rem;
+  background:radial-gradient(circle at 50% 50%,var(--paper) 2.5px,var(--twine) 3px 4.25px,transparent 4.75px) 50% 50%/9px 9px no-repeat,
+             linear-gradient(var(--twine),var(--twine)) 50% 0/1px 100% no-repeat}
+/* 2026-11-26 (CONSISTENCY 4): the time slot stacks over its head, both on the axis (beside it, each row centred as a pair and the
+   slot zigzagged 64 px down the list); the knots keep the story apart from the schedule. Was one row per moment (2026-11-16) */
+.story .st-top{display:flex;flex-direction:column;align-items:center;row-gap:0}
+.story .st-when{margin:0 0 -.15rem;padding-left:.24em;font-size:.8125rem;font-weight:500;letter-spacing:.24em;line-height:1.5;text-transform:uppercase;color:var(--brown);
+  font-variant-numeric:lining-nums}
+.story .st-h{margin:0;font:400 clamp(2.125rem,9.5vw,2.625rem)/1.15 var(--script);color:var(--olive)}
+.story .st-x{max-width:22rem;margin:.1rem auto 0;font-size:1.1875rem;line-height:1.55;color:var(--brown);text-wrap:pretty}
+/* the reveal: each moment rises in once, as it is reached (info.js adds .st-in; transform and opacity only). The thread above a
+   moment draws down with it (scale from its top). Hidden only when JavaScript runs and motion is allowed: no JavaScript, an
+   old browser without IntersectionObserver (info.js marks all .st-in) and reduced motion all show the list at rest */
+@media (prefers-reduced-motion:no-preference){
+  .js .story li{opacity:0;translate:0 .9rem;transition:opacity .8s var(--ease),translate .9s var(--ease)}
+  .js .story li+li::before{scale:1 0;transform-origin:50% 0;transition:scale .7s var(--ease)}
+  .js .story li.st-in{opacity:1;translate:0 0}
+  .js .story li.st-in::before{scale:1 1}
+}
+
+/* ---------- 4. dress code: the note only; the orange branch above the head is a prop (below) ---------- */
+/* room for the orange branch above the kicker. 2026-11-16 (consistency red team: the tile pause and the branch were 10 px
+   apart): the branch starts --s3 below the section top, so the pause's 36 px and that 24 px give the section spacing (60 px)
+   between the tile and the first leaf; the padding grows by the same 60 px */
+.i-dress{padding-top:calc(var(--sec) + var(--pu) * 22 + var(--s4) + var(--s3))}
+.i-dress{padding-bottom:calc(var(--sec) + var(--pu) * 8)}   /* the dancers' feet stay about 60 px clear of the fig branch, which rises 10u above the gifts */
+
+/* ---------- 5. gifts (centred): the IBAN as Portuguese invitations show it, a copy button, a quiet confirmation ---------- */
+.i-gift{padding-top:calc(var(--sec) + var(--pu) * 18)}   /* room for the fig branch above the kicker */
+.ilabel{margin:0;padding-left:.28em;font-size:.8125rem;font-weight:500;letter-spacing:.28em;text-transform:uppercase;color:var(--brown)}
+.iban .num{margin:.45rem 0 1.1rem;font-size:1.1875rem;font-weight:500;letter-spacing:.05em;line-height:1.45;color:var(--ink);
+  font-variant-numeric:tabular-nums lining-nums;-webkit-user-select:all;user-select:all}
+.iban .done{min-height:1.55em;margin:.6rem 0 0;font-size:1rem;font-style:italic;color:var(--olive)}
+.iban .done:empty{min-height:0;margin:0}   /* no blank band under the button until there is something to say */
+
+/* ---------- 6. questions: native disclosure, a brown plus that turns to a cross. 2026-11-16 (consistency red team): the rows
+   join the page's centred rhythm: each question a card in the 14 px corner language of the buttons (the card edge, brown 40 %),
+   the column's width since 2026-11-26 (CONSISTENCY 5: the RSVP card a screen below fills it; was 22rem), its words centred between equal side paddings (the plus sits in the right one); the
+   answers centred in the lead role (19 px) ---------- */
+.i-faq{padding-top:calc(var(--sec) + var(--pu) * 22)}   /* room for the peppers above the kicker: 22u (was 18u; 2026-11-26, CONSISTENCY 3): their box now ends 4 to 10 px above the kicker at 360 to 412 (it overlapped it by 11 px at 390), the painted tips further off */
+.faq{display:flex;flex-direction:column;gap:.75rem;width:100%;margin:var(--s4) auto 0;text-align:center}
+.faq details{border:1px solid var(--edge-a);border-radius:14px}
+/* summary stays a block (older Safari does not toggle a flex summary); the plus is placed absolutely */
+.faq summary{position:relative;display:block;min-height:3.5rem;padding:.95rem 2.5rem;list-style:none;cursor:pointer;
+  font-size:1.1875rem;font-weight:500;line-height:1.35;color:var(--ink);-webkit-tap-highlight-color:transparent}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";position:absolute;right:1rem;top:50%;margin-top:-7px;width:14px;height:14px;transition:rotate .25s var(--ease);
+  background:linear-gradient(var(--brown),var(--brown)) center/100% 1.5px no-repeat,linear-gradient(var(--brown),var(--brown)) center/1.5px 100% no-repeat}
+.faq details[open] summary::after{rotate:45deg}
+.faq details p{margin:0 1.25rem 1.1rem;color:var(--brown);font-size:1.1875rem;line-height:1.6}
+.info .faq summary:focus-visible{border-radius:14px}
+.faq details[open] p{animation:settle-up .3s var(--ease) both}
+@keyframes settle-up{from{opacity:0;translate:0 -4px}}
+
+/* =============== painted props and their motion hooks (DESIGN-SPEC section 6) ===============
+   ASSET SLOTS: each prop names its art once, here. The orange branch is the face's own art; the fly agarics, bee, fig branch,
+   dried peppers and wild carrot are the user's Copilot v5 and v6 paintings, cut and toned by comps/art/v17_props_v5.py
+   (assets/LOG.md). The countdown borrows the face's grapevine and wheat (2026-11-15); the user's four dogs stand at the wall (the face). Scale (2026-11-14): branches 60 to
+   64u entering from a side edge (10u past it, the cut end dissolving), the standing carrot 24u, the closing vignette 30u,
+   the bee 12u; u = min(100vw, 440px) / 100. No painting shows twice below the face; one or two pieces a screen
+   (PLACEMENT-DECISIONS.md). At most two props per section, one composition per section, sides alternating, never over text
+   or a button. A slot without art is empty and hidden (PENDING below), so no stand-in ever shows. The art is applied one
+   screen before a section is seen (.near, info.js), so it never weighs on the first load. */
+.isec.near,.foot-flora.near,html:not(.js) .isec,html:not(.js) .foot-flora{
+  --ia-orange:url(img/citrus-branch.3fe07c7d.webp);             /* the orange branch (the face's own, already loaded by the face) */
+  --ia-mush-a:url(img/fly-agaric.f80fb18a.webp);   /* fly agarics (Copilot v6, toned): the page's one centred closing piece, on the rodape */
+  --ia-fig:url(img/fig-branch.74c0734f.webp);      /* fig branch (Copilot v5): gifts, above the head, from the right edge */
+  --ia-carrot:url(img/wild-carrot.308a486d.webp);  /* wild carrot (Copilot v5): schedule foot, right */
+  --ia-bee:url(img/bee.270a3a53.webp);             /* honeybee (Copilot v6, mirrored to face right, flies in from the left): countdown head */
+  --ia-vine:url(img/17-img-grapevine.dab3763d.webp);            /* the face's grapevine (r2-11; it left the wall, 2026-11-15): countdown, top left */
+  --ia-wheat:url(img/grass-a-2x.40ae28d7.webp);                 /* the face's wheat and wild oat clump (r2-04, already loaded by the face): countdown, right */
+  --ia-peppers:url(img/peppers.5e854838.webp);     /* dried hot peppers (Copilot v6, toned to terracotta): questions head, left */
+  --ia-branch-l:url(img/olive-branch-l.152932ac.webp); /* olive branch from the left edge (L1; Higgsfield nano_banana_2, 2026-11-25, Copilot at its limit) */
+  --ia-dancers:url(img/dancers.6ae446d3.webp);    /* two couples dancing (Higgsfield gpt_image_2_6, 2026-11-16, candidate hf-3; paper-division key): dress code, under the note */
+}
+/* PENDING: hidden (take a class out of this list when its slot gets a url). The olive branch is hidden again on 2026-11-26
+   (Opus designer, CONSISTENCY 1 and REDTEAM 9: faded, 46u, the fourth olive, two props on one head, and the left side twice
+   running); its art file and slot stay for a repaint the user may ask for */
+.isec .lv-branch-l{display:none}   /* (.isec: the .lv rule below sets display:block at the same weight) */
+
+/* dress code: the dancers stand on the axis under the note, in the flow (not a side prop), the section's one composition;
+   about 84u wide (the face's olive is 70u, the demo's group the full column). They fade and rise in once, then rest (no
+   sway: rooted figures do not swing about one point); at rest under reduced motion and without JavaScript */
+.i-dress .dance{display:block;width:min(100%, calc(var(--pu) * 84));margin:var(--s4) auto 0;aspect-ratio:623/417;
+  background:var(--ia-dancers,none) 50% 100%/contain no-repeat;pointer-events:none}
+.js .i-dress .dance{opacity:0;translate:0 .75rem}
+.js .i-dress.seen .dance{animation:settle-in 1.6s var(--ease) .2s both}
+
+.lv{position:absolute;display:block;pointer-events:none}
+.lv>i{position:absolute;inset:0;display:block;background:var(--img,none) 0 0/100% 100% no-repeat}
+/* countdown: the grapevine enters from the top left edge (its cut stem dissolving), as it hung from the wall's corner in the
+   face; its grapes hang beside the kicker and the head (they end 5 px or more left of the kicker on a 360 px phone), its
+   upper leaves stay above the kicker. It sways about its cut end */
+.lv-vine{left:calc(var(--pu) * -7 - var(--gx));top:0;width:calc(var(--pu) * 36);aspect-ratio:655/907;--img:var(--ia-vine,none);
+  --o:0 0;--a:.8deg;--p:7.9s;
+  -webkit-mask-image:linear-gradient(transparent,#000 6%);mask-image:linear-gradient(transparent,#000 6%)}
+/* the wheat rises at the right edge, mirrored so its ears lean in towards the words: ears beside the kicker, stalks beside
+   the head, roots dissolving into the paper above the numbers. Its box starts 20 px right of the kicker's end on every phone (the kicker is 245 px wide, centred: 50% + 122.5 + 21.5; measured), so the
+   wheat shows less on a narrow phone rather than closing on the words (second pass: it was 6 px at 360) */
+.lv-wheat{left:calc(50% + 144px);top:0;width:calc(var(--pu) * 26);aspect-ratio:246/369;scale:-1 1;--img:var(--ia-wheat,none);
+  --o:50% 100%;--a:1deg;--p:6.3s;--d:.15s;
+  -webkit-mask-image:linear-gradient(to top,transparent,#000 24%);mask-image:linear-gradient(to top,transparent,#000 24%)}
+/* the bee on the axis at the top of the band, between the grapes and the wheat, above the kicker; mirrored to face right, so
+   it flies in from the left edge, past the vine */
+.lv-bee{left:calc(50% - var(--pu) * 6);top:calc(var(--pu) * 1);width:calc(var(--pu) * 12);aspect-ratio:150/137;scale:-1 1;--img:var(--ia-bee,none);
+  --fx:calc(var(--pu) * -40);--fy:-1.5rem}
+/* schedule: the wild carrot (the user's) stands at the foot, right, beside the short last moments; its roots dissolve */
+.i-day .lv-carrot{right:calc(var(--pu) * 6 - var(--gx));bottom:calc(var(--sec) * .3);width:calc(var(--pu) * 24);aspect-ratio:300/453;--img:var(--ia-carrot,none);
+  --o:50% 100%;--a:1.3deg;--p:6.1s;--d:.1s;
+  -webkit-mask-image:linear-gradient(to top,transparent,#000 12%);mask-image:linear-gradient(to top,transparent,#000 12%)}
+/* dress code: the orange branch enters from the left edge above the head, mirrored so its cut end is at the top left (the
+   face hangs it from the top right); the cut end dissolves (the mask is drawn before the mirror) and sways about it */
+.lv-orange{left:calc(var(--pu) * -10 - var(--gx));top:var(--s3);width:calc(var(--pu) * 60);aspect-ratio:760/537;scale:-1 1;
+  --img:var(--ia-orange,none);--o:97.6% 5.2%;--a:.9deg;--p:7.1s;
+  -webkit-mask-image:linear-gradient(to left,transparent,#000 18%);mask-image:linear-gradient(to left,transparent,#000 18%)}
+/* gifts: the fig branch enters from the right edge above the head (rising into the space above the section) and sways about
+   its cut end, which dissolves */
+.lv-fig{right:calc(var(--pu) * -10 - var(--gx));top:calc(var(--pu) * -10);width:calc(var(--pu) * 64);aspect-ratio:640/456;--img:var(--ia-fig,none);
+  --o:100% 50%;--a:1deg;--p:6.7s;
+  -webkit-mask-image:linear-gradient(to left,transparent,#000 16%);mask-image:linear-gradient(to left,transparent,#000 16%)}
+.lv-branch-l{left:calc(var(--pu) * -3 - var(--gx));top:calc(var(--pu) * 6);width:calc(var(--pu) * 46);aspect-ratio:3/1;--img:var(--ia-branch-l,none);--o:0 50%;--a:1.6deg;--p:5.7s;
+  -webkit-mask-image:linear-gradient(to right,transparent,#000 14%);mask-image:linear-gradient(to right,transparent,#000 14%)}   /* enters from the left edge; its cut end dissolves, as the fig's does */
+/* questions: the dried peppers hang from their string at the head's left (gifts had the right), above the kicker */
+.lv-peppers{left:calc(var(--pu) * 3 - var(--gx));top:calc(var(--pu) * -8);width:calc(var(--pu) * 20);aspect-ratio:230/507;--img:var(--ia-peppers,none);
+  --o:50% 0;--a:1.2deg;--p:5.6s;
+  -webkit-mask-image:linear-gradient(transparent,#000 8%);mask-image:linear-gradient(transparent,#000 8%)}
+/* the page foot, the one centred closing piece (as all five references end): the fly agarics stand on the rodapé, on the
+   axis, rooted (fade in only, no sway), their base dissolving into the tiles' top edge */
+.foot-flora{position:relative;height:calc(var(--pu) * 36);max-width:calc(440px + 2.5rem);margin:0 auto;overflow-x:clip}
+.lv-mush-a{left:calc(50% - var(--pu) * 15);bottom:calc(var(--pu) * -1.5);width:calc(var(--pu) * 30);aspect-ratio:340/384;--img:var(--ia-mush-a,none);
+  -webkit-mask-image:linear-gradient(to top,transparent,#000 14%);mask-image:linear-gradient(to top,transparent,#000 14%)}
+.js .lv.hang{opacity:0}
+.js .seen .lv.hang{animation:settle-in .9s var(--ease) both}
+/* 200% zoom (195 pixels wide): the props would cover the wrapped heads and lines; the dogs and the foot's vignette stay */
+@media (max-width:340px){.isec .lv{display:none}.story .st-h{font-size:1.625rem}
+  .faq{text-align:left}.faq summary{padding:.95rem 2.25rem .95rem .75rem;overflow-wrap:anywhere;hyphens:auto;font-size:1.0625rem}.faq details p{margin-inline:.75rem}
+  /* (2026-11-26, A11Y 1: a long word ran under the plus; it now breaks, hyphenated where the browser can) */
+  /* the street cannot fit the plaque's field at 155 px: the painted plaque stays whole on top, the address follows under it */
+  .plaque{aspect-ratio:auto;padding-top:calc(100% * 497 / 1200 + .75rem);background-size:100% auto;box-shadow:none}
+  .plaque address{position:static}}   /* 200% zoom: the words take the room */
+
+/* motion: only when JavaScript runs (info.js marks a section .seen once, and .vis while it is in view). Enter from the side
+   (translate and opacity, 1.2 s, ease-out), then sway slowly about the cut end (a sine, 5 to 7 s); a flier crosses once and
+   then idles. The dress code's falling leaf was cut (2026-11-14): the face's own leaf is the page's one falling leaf. All
+   loops pause out of view. The names start with settle, sway, soar and bob, so the face's scroll hurry leaves them alone. */
+.js .lv.from-l{opacity:0;translate:calc(var(--pu) * -6) 0}
+.js .lv.from-r{opacity:0;translate:calc(var(--pu) * 6) 0}
+.js .seen .lv.from-l,.js .seen .lv.from-r{animation:settle-in 1.2s var(--ease) var(--d,0s) both}
+@keyframes settle-in{to{opacity:1;translate:0 0}}
+.lv.sway>i{transform-origin:var(--o,50% 100%)}
+.js .seen .lv.sway>i{animation:sway-i var(--p,6s) var(--ease-sine) calc(var(--d,0s) + 1.2s) infinite alternate both}
+@keyframes sway-i{from{rotate:calc(var(--a,1deg) * -1)}to{rotate:var(--a,1deg)}}
+.js .lv.fly{opacity:0}
+.js .seen .lv.fly{animation:soar-i-in 2.4s var(--ease) .3s both}
+.js .seen .lv.fly>i{animation:bob-i 2.3s var(--ease-sine) 2.7s infinite alternate both}
+@keyframes soar-i-in{from{opacity:0;translate:var(--fx) var(--fy)}18%{opacity:1}to{opacity:1;translate:0 0}}
+@keyframes bob-i{from{translate:0 -3px;rotate:-3deg}to{translate:0 3px;rotate:2deg}}
+.isec:not(.vis) .lv,.isec:not(.vis) .lv i,.foot-flora:not(.vis) .lv,.foot-flora:not(.vis) .lv i,.rsvp:not(.vis) .lv,.rsvp:not(.vis) .lv i{animation-play-state:paused}
+
+/* the RSVP's props take the same hooks (rsvp.html adds the classes) */
+.js .rsvp.seen .prop.lv.from-l,.js .rsvp.seen .prop.lv.from-r{animation:settle-in 1.2s var(--ease,cubic-bezier(.22,.8,.24,1)) var(--d,0s) both}
+
+/* the page foot, and the only rodapé: the names plaque's flower border mirrored into a repeat, its glaze lifted to white
+   (comps/art/v16/rodape-paint.webp) and multiplied onto the paper, so only the cobalt paint shows: no paler strip, no
+   seam; its top and bottom edges dissolve */
+.rodape{display:block;height:2.75rem;background:url(img/rodape-paint.43bf12c8.webp) 0 0/auto 100% repeat-x;mix-blend-mode:multiply;
+  -webkit-mask-image:linear-gradient(transparent,#000 22%,#000 80%,transparent);mask-image:linear-gradient(transparent,#000 22%,#000 80%,transparent)}
+
+@media (prefers-reduced-motion:reduce){
+  .info .lv,.info .lv i,.rsvp .lv,.rsvp .lv i,.foot-flora .lv,.foot-flora .lv i{animation:none !important;opacity:1 !important;translate:none !important;rotate:none !important}
+  .info .dance{animation:none !important;opacity:1 !important;translate:none !important}
+  .faq details[open] p{animation:none}
+  .ibtn{transition:none}
+}

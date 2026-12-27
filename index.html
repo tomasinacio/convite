@@ -3,26 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#E3E2D6">
+<meta name="theme-color" content="#F6EFDF">
 <title>Maya e Tomás</title>
+<!-- v17 (2026-11-15): v16 plus the 3D envelope in front (made by comps/prototype.v17-opening/tools/make_v17_src.py; do not edit by hand) -->
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="robots" content="noindex,nofollow">
-<meta name="description" content="Invitation face, round 2 (v10): a closed folded sheet tied with twine and a wax seal opens in two folds and becomes one painted page: a warm cloudy sky, an olive branch, swallows, the names on a cobalt azulejo panel in tall grass, the Sintra and Mafra land, and the Quinta do Grilo gate wall.">
+<!-- TODO(user): the share preview line. Until you write it, only your own facts (names, date, place); no sentence of ours.
+     The face script below rewrites it, the title and og:locale for ?lang=en and ?lang=es (2026-11-26) -->
+<meta name="description" content="Maya e Tomás · 10 de julho de 2027 · Quinta do Grilo, Milharado">
 <!-- Share preview. og:image must be an absolute URL (your domain plus /og-image.jpg) for WhatsApp, iMessage and the rest:
-     rebuild with --base-url (the full https address) once the domain is known. TODO(user): the preview line (the description) is the dev note from the prototype. -->
+     rebuild with --base-url (the full https address) once the domain is known. TODO(user): the preview line (the description)
+     holds only your facts (names, date, place) until you write it. One page serves the three languages, so a link preview
+     is always pt-PT (og:locale); the alternates name the other two, and the open page rewrites these lines per language. -->
 <meta property="og:type" content="website">
 <meta property="og:title" content="Maya e Tomás">
-<meta property="og:description" content="Invitation face, round 2 (v10): a closed folded sheet tied with twine and a wax seal opens in two folds and becomes one painted page: a warm cloudy sky, an olive branch, swallows, the names on a cobalt azulejo panel in tall grass, the Sintra and Mafra land, and the Quinta do Grilo gate wall.">
+<meta property="og:description" content="Maya e Tomás · 10 de julho de 2027 · Quinta do Grilo, Milharado">
 <meta property="og:locale" content="pt_PT">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="es_ES">
 <meta property="og:image" content="https://tomasinacio.github.io/convite/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://tomasinacio.github.io/convite/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Maya e Tomás">
-<meta name="twitter:description" content="Invitation face, round 2 (v10): a closed folded sheet tied with twine and a wax seal opens in two folds and becomes one painted page: a warm cloudy sky, an olive branch, swallows, the names on a cobalt azulejo panel in tall grass, the Sintra and Mafra land, and the Quinta do Grilo gate wall.">
+<meta name="twitter:description" content="Maya e Tomás · 10 de julho de 2027 · Quinta do Grilo, Milharado">
 <meta name="twitter:image" content="https://tomasinacio.github.io/convite/og-image.jpg">
+<link rel="preload" href="v17/poster.webp" as="image" type="image/webp" fetchpriority="high">
+<script>/* v17: the loading moment is plain white, browser bar included (v17/opening.js gives the paper back) */
+if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) document.querySelector('meta[name=theme-color]').setAttribute('content', '#ffffff');</script>
 <script>(function(h){ h.classList.add('js');
   /* lighter path: Save-Data or reduced motion get the smaller cut-outs (slots, :root.warm.lite) */
   if ((navigator.connection && navigator.connection.saveData) || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) h.classList.add('lite');
@@ -42,17 +52,39 @@
 <link rel="preload" href="img/closed-deco.334f138a.webp" as="image" type="image/webp">
 <link rel="preload" href="img/seal-whole.4eec02fb.webp" as="image" type="image/webp">
 <link rel="preload" href="img/linen.29953ec4.webp" as="image" type="image/webp">
-<link rel="stylesheet" href="app.7afd90de.css">
+<link rel="stylesheet" href="app.33cc694c.css">
+<link rel="stylesheet" href="info.62c4cb26.css">
+<link rel="stylesheet" href="rsvp.01e47d07.css">
 <noscript><style>
 .vh{position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal;display:flex;flex-direction:column;align-items:center;
   font-family:var(--serif);font-weight:600;color:var(--az-ink);font-size:11.2cqw;line-height:1.05;letter-spacing:.04em;text-transform:uppercase}
 .vh span:nth-child(2){font-style:italic;font-weight:400;font-size:.8em;text-transform:none}
-.skip,.seal,.sheet,.again{display:none}
+.seal,.sheet,.again{display:none}
 </style></noscript>
 </head>
 <body>
 
-<button type="button" class="skip" id="skip" data-i18n="skip">Saltar</button>
+<section class="env" id="env" aria-label="Convite">
+  <img class="env-poster" src="v17/poster.webp" alt="" width="780" height="1688" decoding="async" fetchpriority="high">
+  <canvas class="env-gl" id="envgl" aria-hidden="true"></canvas>
+  <i class="env-film" aria-hidden="true"></i>
+  <a class="env-seal env-nojs" href="#names"><span class="env-label">Toca para abrir</span></a>
+  <button type="button" class="env-seal env-btn" id="seal"><span class="env-label" data-i18n="seal">Toca para abrir</span></button>
+  <div class="env-load" aria-hidden="true"><div class="env-load-bar"><i id="envbar"></i></div><b class="env-load-num" id="envnum">0%</b></div>
+  <p class="env-sr" role="status" data-i18n="envLoading" data-fake>A abrir o vosso convite…</p>
+</section>
+<script>
+/* v17: if the envelope's module has not run (a browser without modules, a slow or failed download), the seal still opens:
+   v16's letter, or, if v16's script is not in either, the page opened by its classes. Never a bare page behind the envelope. */
+document.getElementById('seal').addEventListener('click', function(){ if (window.__envModule) return;
+  var r = document.documentElement, pg = document.getElementById('page'), s = document.getElementById('seal2d'), e = document.getElementById('env'), t0 = Date.now();
+  window.__envTaken = true; r.classList.remove('prego'); r.classList.add('env-2d', 'env-ready'); if (s) s.click();
+  (function check(){ if (!pg.classList.contains('opened')) { if (Date.now() - t0 > 300 && s && !s.disabled) s.click();
+      if (Date.now() - t0 < 1200) return setTimeout(check, 50);
+      r.classList.add('warm', 'warm2', 'env-now'); pg.classList.add('opened', 'go'); }
+    e.classList.add('env-out'); setTimeout(function(){ e.hidden = true; r.classList.remove('env-on'); }, 300); })(); });
+</script>
+
 
 <main class="page" id="page">
   <!-- the world: one painted page under the sheet; it becomes visible as the sheet opens -->
@@ -71,11 +103,11 @@
       <i class="art c2 go-art amb"><i class="in amb"></i></i>
       <i class="art root-fade bgrass-l go-art amb"></i><i class="art bgrass-r go-art amb"><i class="in root-fade amb"></i></i>
 
-      <section class="names-block" id="names" tabindex="-1" aria-label="Convite">
-        <p class="kicker" data-i18n="kicker">TODO(user) · frase de abertura</p>
+      <section class="names-block" id="names" aria-labelledby="names-h">
+        <p class="kicker" data-i18n="kicker" data-fake>Com alegria, convidamo-vos para o nosso casamento</p>
         <div class="panel">
           <i class="glint" aria-hidden="true"><i></i></i>
-          <h1 class="names"><span class="vh"><span translate="no">Maya</span> <span data-i18n="join">e</span> <span translate="no">Tomás</span></span><span class="pen" aria-hidden="true"></span></h1>
+          <h1 class="names" id="names-h" tabindex="-1"><span class="vh"><span translate="no">Maya</span> <span data-i18n="join">e</span> <span translate="no">Tomás</span></span><span class="pen" aria-hidden="true"></span></h1>
         </div>
         <div class="when">
           <p class="date" data-i18n="date">10 de julho de 2027</p>
@@ -93,15 +125,22 @@
       <i class="art root-fade grass-l2 amb"></i><i class="art root-fade grass-r2 amb"></i>
       <i class="art soar s3 amb"><i class="in amb"></i></i><i class="art soar s4 amb"><i class="in amb"></i></i>
 
-      <section class="gate-box" aria-label="Quinta do Grilo">
+    </div>
+  </div>
+
+  <!-- v16: world 1 is absolute; this spacer gives it its height in the flow, then the information, then world 2 -->
+  <div class="w-gap" aria-hidden="true"></div>
+  <div class="world2" id="world2">
+    <div class="stage">
+      <div class="gate-box" aria-hidden="true">
         <i class="art gate lazy" data-lazy></i>
         <p class="plaque-text" lang="pt-PT" translate="no"><span class="q">Quinta</span><span class="g"><span class="do">do</span> Grilo</span></p>
-      </section>
-      <i class="art vine lazy amb" data-lazy></i>
+      </div>
+      <!-- the eucalyptus (third pass): in world 2, so it hangs in front of the wall, a branch from the field reaching over it -->
       <i class="art euca amb"><i class="in euca-i amb" data-lazy></i></i>
-      <i class="art root-fade grass-p amb"></i>
-      <i class="art bind b2"></i>
-      <!-- the user's four dogs; decorative here. TODO(user): a line of copy if they should be announced -->
+      <i class="art gravel lazy" data-lazy aria-hidden="true"></i>
+      <!-- the user's four dogs, in front of the wall (user, 2026-11-15; they closed the countdown from 2026-11-14 to 2026-11-15).
+           Decorative. The script finds them by #dogs (entrance when a third is seen, breathing) and their art by [data-lazy] -->
       <div class="dogs" id="dogs" aria-hidden="true">
         <i class="dog dg-tuft root-fade t-l"></i><i class="dog dg-tuft root-fade t-r"></i>
         <span class="dog d-tan"><i class="d-tan-i" data-lazy></i></span>
@@ -110,18 +149,138 @@
         <span class="dog d-golden"><i class="d-golden-i" data-lazy></i></span>
         <i class="dog dg-posy"></i>
       </div>
-      <i class="art strip s3"></i><i class="art strip s4"></i>
-      <i class="art bird t5"></i>
-      <i class="art grass-f1 amb"></i><i class="art grass-f2 amb"></i>
-      <div class="foot">
-        <p class="village" lang="pt-PT" translate="no">Milharado</p>
-        <p class="date" data-i18n="date">10 de julho de 2027</p>
-        <button type="button" class="again" id="again" data-i18n="again">Fechar e ver de novo</button>
-      </div>
     </div>
   </div>
 
-  <div class="sheet" id="sheet">
+    <!-- (2026-11-15, user) the gate wall follows the hero; the information follows the wall; the countdown ends the page -->
+<div class="info-wrap" id="info-wrap">
+<!-- The information (v16, rsvp/comps/DESIGNER-NOTES.md). Page order (user, 2026-11-15): the hero, the gate wall with the
+     user's four dogs in front of it (world 2), then this information (A nossa história, added first by the user on
+     2026-11-15; Como chegar, Programa, dress code, gifts, questions),
+     the RSVP, and last the countdown (site_build moves the COUNT block below to after the RSVP), then the fly agarics and the
+     rodape. Each fact appears once on the page: the date, venue and town are in the face; the countdown shows numbers only;
+     the schedule shows times and moments only. data-fake marks invented wording (rsvp/comps/REPLACE-ME.md).
+     Layout (2026-11-14, rsvp/comps/REVIEW-DOLCE-VITA.md): one centred axis, as the face; space and painted pieces separate
+     the sections (no hairline between them); one painted composition per section, its side alternating down the page.
+     Props marked PENDING in info.css stay hidden until their paintings arrive. -->
+<div class="info" id="info">
+
+  <!-- 1. our story (user, 2026-11-15: "copy the style and adapt to our aesthetics the way the 'mediterranean' example has the
+       timeline"; structure only, nothing of theirs): the first information section, right under the wall and the dogs. An
+       ordered list on the page's one axis: each moment one row (a small-capital time slot beside its script head) over one short
+       line, a short twine thread between the moments with a small knot on it (CSS only, no new bytes); the Programa stacks its
+       time over its moment and has no knots, so the two never read as one list twice. Four moments (2026-11-16, consistency
+       red team: the section was 1.3 screens; "A primeira casa" merged away). Each moment rises in once as it is reached
+       (info.js .st-in; transform and opacity only); without JavaScript and under reduced motion all show at rest.
+       "Conhecemo-nos" carries a word joiner after its hyphen, so it never breaks there.
+       TODO(user): every word here is a placeholder, the couple writes the real story; the slot "20··" takes their year or
+       moment; no date, place or detail was invented. The last moment names no date: the date shows once, in the face -->
+  <section class="isec i-story" id="i-story" aria-labelledby="i-story-h">
+    <header class="ihead">
+      <p class="ikick" data-it="storyKick" data-fake>Como chegámos aqui</p>
+      <h2 class="ih" id="i-story-h" data-it="storyH" data-fake>A nossa história</h2>
+    </header>
+    <ol class="story">
+      <li><div class="st-top"><p class="st-when" data-fake>20··</p><h3 class="st-h" data-it="st1" data-fake>Conhecemo-&#8288;nos</h3></div>
+        <p class="st-x" data-it="st1x" data-fake>Como tudo começou, em poucas linhas.</p></li>
+      <li><div class="st-top"><p class="st-when" data-fake>20··</p><h3 class="st-h" data-it="st2" data-fake>O primeiro encontro</h3></div>
+        <p class="st-x" data-it="st2x" data-fake>Onde foi, e o que ficou desse dia.</p></li>
+      <li><div class="st-top"><p class="st-when" data-fake>20··</p><h3 class="st-h" data-it="st3" data-fake>O pedido</h3></div>
+        <p class="st-x" data-it="st3x" data-fake>A pergunta, e o sim que já sabíamos.</p></li>
+      <li><div class="st-top"><p class="st-when" data-it="st4w" data-fake>A seguir</p><h3 class="st-h" data-it="st4" data-fake>O casamento</h3></div>
+        <p class="st-x" data-it="st4x" data-fake>O próximo capítulo começa com todos vós.</p></li>
+  </section>
+
+  <!-- 2. where:the barra-framed plaque; the same anatomy as every section: the head (script) and its rule -->
+  <section class="isec i-where" id="i-where" aria-labelledby="i-where-h">
+    <header class="ihead"><h2 class="ih" id="i-where-h" data-it="whereH" data-fake>Como chegar</h2></header>
+    <div class="plaque">
+      <address lang="pt-PT" translate="no"><span>R. Vale de São Gião</span><span>2665-382</span></address>
+    </div>
+    <!-- 2026-11-15 (Maya; the user's picks): two equal azulejo cards, stacked; the small painted tile on the map button only (info.css .ibtn) -->
+    <div class="iacts">
+      <a class="ibtn ibtn-tile" href="https://maps.app.goo.gl/7gWufo1vMswyDxfbA?g_st=ac" target="_blank" rel="noopener">
+        <span data-it="maps" data-fake>Abrir no mapa</span><span class="ivh" data-it="newTab" data-fake> (abre noutro separador)</span></a>
+      <a class="ibtn" id="i-cal" href="#i-where" download="maya-e-tomas.ics" hidden>
+        <span data-it="cal" data-fake>Juntar ao calendário</span></a>
+    </div>
+  </section>
+
+  <!-- 3. schedule: the user's times (2026-11-12, Maya will review); the wording of each moment is a draft. A centred order
+       of the day, as a printed programme: the time in small capitals over the moment, a twine thread between them. The wild
+       carrot (the user's v5 painting) stands at its foot, right, the section's one accent (its wheat was cut: the wheat already
+       shows in the face) -->
+  <section class="isec i-day" id="i-day" aria-labelledby="i-day-h">
+    <i class="lv from-r sway lv-carrot" aria-hidden="true"><i></i></i>
+    <header class="ihead">
+      <p class="ikick" data-it="dayKick" data-fake>O dia</p>
+      <h2 class="ih" id="i-day-h" data-it="dayH" data-fake>Programa</h2>
+    </header>
+    <ol class="sched">
+      <li><span class="t">15:00</span><span class="m" data-it="s1" data-fake>Chegada dos convidados</span></li>
+      <li><span class="t">16:00</span><span class="m" data-it="s2" data-fake>Cerimónia</span></li>
+      <li><span class="t">17:30</span><span class="m" data-it="s3" data-fake>Cocktail</span></li>
+      <li><span class="t">20:00</span><span class="m" data-it="s4" data-fake>Jantar</span></li>
+      <li><span class="t">23:00</span><span class="m" data-it="s5" data-fake>Corte do bolo</span></li>
+      <li><span class="t" data-it="s6t" data-fake>Depois</span><span class="m" data-it="s6" data-fake>Festa</span></li>
+    </ol>
+  </section>
+
+  <!-- the one pause between sections; the small painted tile shows three times on the page: here, on the map button and on the RSVP card -->
+  <div class="idiv tiled" aria-hidden="true"><i></i></div>
+
+  <!-- 4. dress code: formal, no palette (the user, 2026-11-12). The orange branch (the face's own art) enters from the left
+       edge above the head, as the face's own branches enter its top corners (its falling olive leaf was cut, 2026-11-14:
+       the face's own leaf is the one falling leaf) -->
+  <section class="isec i-dress" id="i-dress" aria-labelledby="i-dress-h">
+    <i class="lv from-l sway lv-orange" aria-hidden="true"><i></i></i>
+    <header class="ihead">
+      <p class="ikick" data-it="dressKick" data-fake>O que vestir</p>
+      <h2 class="ih" id="i-dress-h" data-it="dressH" data-fake>Traje formal</h2>
+    </header>
+    <p class="itext" data-it="dressText" data-fake>Escolham o vosso melhor, com sapatos para dançar: a festa vai noite fora.</p>
+    <!-- 2026-11-15 (user: "the section of the dress code has the people dancing. I want that. But more watercolor than the rest
+         of the drawings"): two couples dancing, a looser and wetter painting, on the axis under the note, the section's one
+         composition (the orange branch stays its side accent). 2026-11-16: candidate hf-3 (Higgsfield, the user's pick pending), assets/LOG.md -->
+    <i class="dance" aria-hidden="true"></i>
+  </section>
+
+  <!-- 5. gifts: the couple's own IBAN, shown on purpose (the user, Message 42); no account holder (the user, 2026-11-12). The
+       fig branch enters from the right edge above the head -->
+  <section class="isec i-gift" id="i-gift" aria-labelledby="i-gift-h">
+    <i class="lv from-r sway lv-fig" aria-hidden="true"><i></i></i>
+    <i class="lv from-l sway lv-branch-l" aria-hidden="true"><i></i></i>
+    <header class="ihead">
+      <p class="ikick" data-it="giftKick" data-fake>Se quiserem</p>
+      <h2 class="ih" id="i-gift-h" data-it="giftH" data-fake>Prendas</h2>
+    </header>
+    <p class="itext" data-it="giftText" data-fake>A vossa presença é o melhor presente. Para quem desejar oferecer-nos algo, uma ajuda para começarmos a nossa vida a dois será recebida com muito carinho.</p>
+    <div class="icard iban">
+      <p class="ilabel">IBAN</p>
+      <p class="num" id="i-iban" translate="no">PT50 0023 0000 4582 0590 0509 4</p>
+      <button type="button" class="ibtn" id="i-copy" hidden>
+        <span id="i-copyl" data-it="copy" data-fake>Copiar IBAN</span></button>
+      <p class="done" id="i-copied" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- 6. questions: native details/summary (keyboard and screen readers for free). The dried peppers hang at the head's left -->
+  <section class="isec i-faq" id="i-faq" aria-labelledby="i-faq-h">
+    <i class="lv hang sway lv-peppers" aria-hidden="true"><i></i></i>
+    <header class="ihead">
+      <p class="ikick" data-it="faqKick" data-fake>Perguntas frequentes</p>
+      <h2 class="ih" id="i-faq-h" data-it="faqH" data-fake>Antes do dia</h2>
+    </header>
+    <div class="faq">
+      <details><summary><span data-it="q1">Há estacionamento?</span></summary><p data-it="a1">Sim, há estacionamento na quinta.</p></details>
+      <details><summary><span data-it="q2">Podemos levar acompanhantes ou crianças?</span></summary><p data-it="a2">O vosso link pessoal já diz quantos lugares guardámos para vós. Se tiverem dúvidas, falem connosco.</p></details>
+    </div>
+  </section>
+
+</div>
+</div>
+
+<div class="sheet" id="sheet">
     <div class="move">
       <div class="ground g-mid" aria-hidden="true"></div>
       <div class="ground g-top" aria-hidden="true"></div>
@@ -142,7 +301,7 @@
       </div>
       <div class="closed-deco" aria-hidden="true"><i class="deco deco-l"></i><i class="deco deco-r"></i></div>
       <div class="light" id="light" aria-hidden="true"><i></i></div>
-      <button type="button" class="seal" id="seal">
+      <button type="button" class="seal" id="seal2d">
         <span class="wax" aria-hidden="true"></span>
         <span class="seal-label" data-i18n="seal">Toca para abrir</span>
       </button>
@@ -150,6 +309,161 @@
   </div>
 </main>
 
-<script src="app.e16ac5ff.js"></script>
+<div class="rsvp-wrap" id="rsvp-wrap">
+<section class="rsvp" id="rsvp" data-state="nojs" aria-labelledby="rsvp-h">
+  <i class="prop lv from-r twig" aria-hidden="true"></i>
+
+  <header class="head">
+    <p class="rkick" data-i18n="kicker" data-fake>Confirmação</p>
+    <h2 class="h-script" id="rsvp-h" data-i18n="title" data-fake>Contamos convosco?</h2>
+    <span class="rule" aria-hidden="true"></span>
+    <!-- the head's lavender was dropped on 2026-11-14: the same painting stands at the page foot -->
+    <p class="sub" data-i18n="sub" data-fake>Respondam até 30 de abril</p>
+  </header>
+  <p class="lead" data-i18n="lead" data-fake>Guardámos um lugar para cada um de vós. Digam-nos quem vem; podem mudar a resposta até lá.</p>
+
+  <!-- 2026-11-14: the hairline between the lead and the card is gone (space separates blocks; it read as a second divider) -->
+
+  <div class="rpanel" id="panel">
+    <!-- loading -->
+    <div class="blk st-loading" aria-busy="true">
+      <p data-i18n="loading" data-fake>A abrir o vosso convite…</p>
+      <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    </div>
+
+    <!-- form (also: sending, error, network, conflict) -->
+    <form class="blk st-form" id="form" novalidate>
+      <div class="notice n-error" id="errsum" tabindex="-1">
+        <h3 id="errsum-h" data-i18n="errTitle" data-fake>Falta pouco. Corrijam isto:</h3>
+        <ul id="errlist"></ul>
+      </div>
+      <div class="notice n-net" id="netbox" tabindex="-1">
+        <h3 data-i18n="netTitle" data-fake>Não foi possível enviar.</h3>
+        <p data-i18n="netText" data-fake>A ligação falhou. Não se perdeu nada: as vossas respostas continuam aqui.</p>
+        <div class="row"><button type="button" class="btn solid" id="retry" data-i18n="retry" data-fake>Tentar de novo</button></div>
+      </div>
+      <div class="notice n-conf" id="confbox" tabindex="-1">
+        <h3 data-i18n="confTitle" data-fake>As respostas mudaram noutro telemóvel.</h3>
+        <p data-i18n="confText" data-fake>Esta é a resposta guardada agora. Querem ficar com ela ou enviar a vossa?</p>
+        <ul class="saved-list" id="conflist"></ul>
+        <div class="row">
+          <button type="button" class="btn" id="usesaved" data-i18n="useSaved" data-fake>Ficar com a guardada</button>
+          <button type="button" class="btn solid" id="sendmine" data-i18n="sendMine" data-fake>Enviar a minha</button>
+        </div>
+      </div>
+
+      <p class="for"><span data-i18n="formFor" data-fake>Convite para</span> <strong id="family" translate="no"></strong></p>
+      <div id="people"></div>
+
+      <div class="field" id="f-msg">
+        <label for="msg"><span data-i18n="msg" data-fake>Uma mensagem para nós (opcional)</span> <span class="count" id="msgcount" aria-hidden="true">0/600</span></label>
+        <textarea id="msg" name="message" maxlength="600" rows="4" data-i18n-ph="msgPh" data-fake placeholder="Escrevam-nos umas linhas…"></textarea>
+      </div>
+      <!-- honeypot: hidden from people and assistive tech; a bot that fills it is ignored server-side -->
+      <div class="hp" aria-hidden="true"><label for="hp-field">Leave this empty</label><input type="text" id="hp-field" name="hp-field" tabindex="-1" autocomplete="off"></div>
+
+      <button type="submit" class="send" id="send">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="1.5"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg>
+        <span class="spin" aria-hidden="true"></span>
+        <span id="sendlbl" data-i18n="send" data-fake>Enviar resposta</span>
+      </button>
+    </form>
+
+    <!-- saved -->
+    <div class="blk st-saved" id="savedbox" tabindex="-1">
+      <div class="card">
+        <i class="tile" aria-hidden="true"></i>
+        <h3 data-i18n="savedTitle" data-fake>Obrigado!</h3>
+        <p id="savedtext" data-i18n="savedText" data-fake>Recebemos a vossa resposta.</p>
+        <ul class="saved-list" id="savedlist"></ul>
+        <div class="row"><button type="button" class="btn" id="edit" data-i18n="edit" data-fake>Alterar respostas</button></div>
+      </div>
+    </div>
+
+    <!-- closed -->
+    <div class="blk st-closed">
+      <div class="card">
+        <i class="tile" aria-hidden="true"></i>
+        <h3 class="serif" data-i18n="closedTitle" data-fake>As respostas já fecharam.</h3>
+        <p data-i18n="closedText" data-fake>Já não aceitamos respostas. Para mudar alguma coisa, falem connosco no WhatsApp.</p>
+        <ul class="saved-list" id="closedlist"></ul>
+        <div class="row"><a class="btn solid wa" href="https://wa.me/351918144501" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4.5 19.5l1.2-3.6A7.5 7.5 0 1 1 8.4 18.6z"/></svg><span class="rvh">WhatsApp: </span><span translate="no">Tomás</span></a><a class="btn wa" href="https://wa.me/351912769186" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4.5 19.5l1.2-3.6A7.5 7.5 0 1 1 8.4 18.6z"/></svg><span class="rvh">WhatsApp: </span><span translate="no">Maya</span></a></div>
+      </div>
+    </div>
+
+    <!-- no or invalid link, and too many attempts -->
+    <div class="blk st-nolink">
+      <div class="card">
+        <i class="tile" aria-hidden="true"></i>
+        <h3 class="serif nl" data-i18n="nolinkTitle" data-fake>Convite não encontrado</h3>
+        <p class="nl" data-i18n="nolinkText" data-fake>Abram o link pessoal que vos enviámos no WhatsApp, ou escrevam o código que vem no fim dele.</p>
+        <h3 class="serif tm" data-i18n="tmTitle" data-fake>Demasiadas tentativas.</h3>
+        <p class="tm" data-i18n="tmText" data-fake>Por segurança, esperem uma hora e tentem de novo, ou abram o link do WhatsApp.</p>
+        <form class="code-row" id="codeform" novalidate>
+          <label class="lbl" for="code" data-i18n="code" data-fake>O vosso código</label>
+          <input type="text" id="code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="codehint" placeholder="XXXXXXXXXXXXXXXX">
+          <p class="err" id="codeerr" style="display:block"></p>
+          <p class="note" id="codehint" data-i18n="codeHint" data-fake>16 letras e números, sem espaços.</p>
+          <button type="submit" class="btn solid" data-i18n="open" data-fake>Abrir</button>
+        </form>
+        <div class="row"><a class="btn solid wa" href="https://wa.me/351918144501" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4.5 19.5l1.2-3.6A7.5 7.5 0 1 1 8.4 18.6z"/></svg><span class="rvh">WhatsApp: </span><span translate="no">Tomás</span></a><a class="btn wa" href="https://wa.me/351912769186" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4.5 19.5l1.2-3.6A7.5 7.5 0 1 1 8.4 18.6z"/></svg><span class="rvh">WhatsApp: </span><span translate="no">Maya</span></a></div>
+      </div>
+    </div>
+
+    <!-- the invitation could not be loaded (network or server) -->
+    <div class="blk st-loaderr">
+      <div class="card">
+        <i class="tile" aria-hidden="true"></i>
+        <h3 class="serif" data-i18n="loadErrTitle" data-fake>Não foi possível abrir o convite.</h3>
+        <p data-i18n="loadErrText" data-fake>Não conseguimos abrir o vosso convite agora. Tentem de novo daqui a pouco.</p>
+        <div class="row"><button type="button" class="btn solid" id="reload" data-i18n="retry" data-fake>Tentar de novo</button></div>
+      </div>
+    </div>
+
+    <!-- JavaScript off: the same block the real <noscript> shows -->
+    <div class="blk st-nojs" id="nojs">
+      <div class="card">
+        <i class="tile" aria-hidden="true"></i>
+        <h3 class="serif" data-i18n="nojsTitle" data-fake>Para responder aqui, esta página precisa de JavaScript.</h3>
+        <p data-i18n="nojsText" data-fake>Respondam-nos pelo WhatsApp, ou abram o link noutro navegador.</p>
+        <div class="row"><a class="btn solid wa" href="https://wa.me/351918144501" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4.5 19.5l1.2-3.6A7.5 7.5 0 1 1 8.4 18.6z"/></svg><span class="rvh">WhatsApp: </span><span translate="no">Tomás</span></a><a class="btn wa" href="https://wa.me/351912769186" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4.5 19.5l1.2-3.6A7.5 7.5 0 1 1 8.4 18.6z"/></svg><span class="rvh">WhatsApp: </span><span translate="no">Maya</span></a></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="rvh" id="live" role="status" aria-live="polite"></p>
+</section>
+<div class="info info-last" id="info-last">
+  <!-- (2026-11-15, user) the countdown is the LAST thing on the page: site_build moves this block after the RSVP, before the foot; the gate wall now follows the hero. countdown: numbers only (needs JavaScript; hidden without it).
+       2026-11-15 (user: "the grapes should have gone with the countdown ... the words above the countdown should be between the
+       wheats and grapes"): the face's grapevine hangs in from the top left, its grapes beside the words; the face's wheat rises at
+       the right; the bee flies in above the kicker. The numbers close the section (the dogs went back to the wall, user) -->
+  <section class="isec i-count" id="i-count" aria-labelledby="i-count-h">
+    <i class="lv from-l sway lv-vine" aria-hidden="true"><i></i></i>
+    <i class="lv from-r sway lv-wheat" aria-hidden="true"><i></i></i>
+    <i class="lv fly lv-bee" aria-hidden="true"><i></i></i>
+    <header class="ihead">
+      <p class="ikick" data-it="countKick" data-fake>Contagem decrescente</p>
+      <h2 class="ih" id="i-count-h" data-it="countH" data-fake>Faltam</h2>
+    </header>
+    <div class="iclock" id="i-clock">
+      <p><span class="n" id="i-d">–</span><span class="u" id="i-du" data-it="days" data-fake>dias</span></p>
+      <p><span class="n" id="i-h">–</span><span class="u" id="i-hu" data-it="hours" data-fake>horas</span></p>
+      <p><span class="n" id="i-m">–</span><span class="u" id="i-mu" data-it="minutes" data-fake>minutos</span></p>
+    </div>
+  </section>
+</div>
+<!-- the page foot, the one centred closing piece after the RSVP (as all five references end): the fly agarics on the painted
+     rodapé, the wall's baseboard (art slot: info.css). 2026-11-14 (PLACEMENT-DECISIONS.md): the pebbles and the lavender
+     at the two edges were cut; the fly agarics moved here from the countdown, which now ends with its numbers (the dogs stand at the wall, 2026-11-15) -->
+<div class="foot-flora" aria-hidden="true"><i class="lv hang lv-mush-a"><i></i></i></div>
+<div class="rodape foot" aria-hidden="true"></div>
+</div>
+
+
+<script src="app.068f996d.js"></script>
+<script src="info.f3164999.js"></script>
+<script src="rsvp.ca468098.js"></script>
+<script type="module" src="v17/opening.js?v=20261115d"></script>
 </body>
 </html>
