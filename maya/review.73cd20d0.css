@@ -1,0 +1,42 @@
+/* Maya's fill-in layer (review build only). #FF0090 is used nowhere in the invitation. owner: Tomas | review date: 2027-02-15 */
+.rv-box,.rv-holder,.rv-bar{display:none}
+html.rv-on .rv-box,html.rv-on .rv-holder{display:block}
+html.rv-on .rv-bar{display:block}
+html.rv-on body{padding-bottom:8rem}
+html.rv-on{scroll-padding-bottom:9rem}
+html.rv-on .rv-mark{outline:3px dashed #FF0090;outline-offset:3px;border-radius:8px}
+
+.rv-box,.rv-box *,.rv-holder>p,.rv-bar,.rv-bar *{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-style:normal;font-variant:normal;letter-spacing:normal;text-transform:none;text-shadow:none;word-spacing:normal}
+.rv-holder{position:relative;z-index:30;width:100%;max-width:32rem;margin:0 auto;padding:.5rem 0;text-align:left}
+.rv-hero,.rv-end{max-width:none;padding:1rem max(0px,calc((100% - 30rem)/2));background:#FFF4FA}
+.rv-hero>.rv-h,.rv-hero>.rv-note,.rv-end>.rv-h{max-width:30rem}
+.rv-holder>.rv-box{width:calc(100% - 1.5rem)}
+.rv-h{margin:0 auto;padding:0 .75rem;font-size:1.25rem;font-weight:800;line-height:1.3;color:#111}
+.rv-note{margin:.25rem auto;padding:0 .75rem;font-size:1rem;font-weight:600;line-height:1.4;color:#111;text-align:center}
+.rv-box{position:relative;z-index:30;align-self:stretch;width:auto;max-width:28.5rem;margin:1rem auto;padding:.75rem;scroll-margin:.75rem 0 9rem;background:#fff;color:#111;border:4px dashed #FF0090;border-radius:14px;box-shadow:0 0 0 4px #fff,0 6px 20px rgba(0,0,0,.18);text-align:left;line-height:1.4}
+.rv-box.done{background:#EDF8F0;border:3px solid #1E7A46}
+.rv-box p{margin:0 0 .5rem;padding:0;max-width:none;font-size:1rem;line-height:1.4;color:#111;text-align:left}
+.rv-box p.rv-tag{display:inline-block;padding:.15rem .6rem;border-radius:99px;background:#FF0090;color:#000;font-weight:800;font-size:.875rem}
+.rv-box.done p.rv-tag{background:#1E7A46;color:#fff}
+.rv-box p.rv-q{font-size:1.125rem;font-weight:700}
+.rv-box p.rv-now{font-size:.9375rem;color:#444;overflow-wrap:anywhere}
+.rv-box .rv-now b,.rv-box .rv-now span{font-size:inherit;color:inherit}
+.rv-img{display:block;width:100%;height:auto;margin:0 0 .5rem;border-radius:6px}
+.rv-l{display:block;margin:.4rem 0 .2rem;font-size:.9375rem;font-weight:700;color:#111;text-align:left}
+.rv-f{display:block;width:100%;min-height:2.875rem;padding:.6rem;font-size:1.0625rem;line-height:1.4;color:#111;background:#fff;border:2px solid #666;border-radius:8px;resize:vertical}
+.rv-chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.6rem}
+.rv-chip{min-height:2.875rem;min-width:2.875rem;padding:.5rem .8rem;font-size:1rem;font-weight:600;line-height:1.3;text-align:left;color:#111;background:#fff;border:2px solid #111;border-radius:10px;cursor:pointer}
+.rv-chip[aria-pressed="true"]{background:#111;color:#fff}
+.rv-chip[aria-pressed="true"]::before{content:"✓ "}
+.rv-box:focus{outline:none}
+.rv-box:focus-visible,.rv-f:focus-visible,.rv-chip:focus-visible,.rv-next:focus-visible{outline:3px solid #1746D1;outline-offset:2px}
+.rv-bar{position:fixed;left:0;right:0;bottom:0;z-index:2000;padding:.5rem .75rem calc(.5rem + env(safe-area-inset-bottom));background:#111;color:#fff;border-top:4px solid #FF0090}
+.rv-line{display:flex;align-items:center;justify-content:space-between;gap:.75rem;max-width:30rem;margin:0 auto}
+.rv-txt{display:flex;flex-direction:column;min-width:0;text-align:left}
+.rv-bar .rv-count{font-size:1.125rem;color:#fff}
+.rv-bar .rv-state{font-size:.9375rem;color:#ddd}
+.rv-bar .rv-msg{max-width:30rem;margin:0 auto .4rem;font-size:.9375rem;line-height:1.35;font-weight:700;color:#fff;text-align:left}
+.rv-bar.bad .rv-msg{color:#FFD24A}
+.rv-next{flex:none;min-height:3rem;padding:.5rem 1.2rem;font-size:1.0625rem;font-weight:800;color:#000;background:#FF0090;border:0;border-radius:10px;cursor:pointer}
+.rv-next[hidden],.rv-msg[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.rv-box,.rv-bar{transition:none;animation:none}}
