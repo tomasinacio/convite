@@ -67,6 +67,10 @@
   T['pt-PT'].codeBad = 'Esse código não funcionou. Confirmem o link ou escrevam o código de novo.'; T.en.codeBad = 'That code did not work. Check the link or type the code again.'; T.es.codeBad = 'Ese código no funcionó. Revisad el enlace o escribid el código de nuevo.';
   T['pt-PT'].codeShort = 'O código tem 16 letras e números.'; T.en.codeShort = 'The code has 16 letters and numbers.'; T.es.codeShort = 'El código tiene 16 letras y números.';
   T['pt-PT'].savedNo = 'Obrigado por nos avisarem. Vamos sentir a vossa falta.'; T.en.savedNo = 'Thank you for letting us know. We will miss you.'; T.es.savedNo = 'Gracias por avisarnos. Os echaremos de menos.';
+  /* FAKE wording: another adult of the household has already answered ({name} is that person) */
+  T['pt-PT'].othersTitle = '{name} já respondeu por vós.'; T['pt-PT'].othersText = 'Para mudar alguma coisa, falem com {name} ou connosco.'; T['pt-PT'].othersLate = 'Obrigado! As vossas respostas já não foram precisas.'; T['pt-PT'].othersLive = 'Já responderam por vós.';
+  T.en.othersTitle = '{name} has already replied for you.'; T.en.othersText = 'To change anything, speak to {name} or to us.'; T.en.othersLate = 'Thank you! Your answers were not needed after all.'; T.en.othersLive = 'Someone has already replied for you.';
+  T.es.othersTitle = '{name} ya ha respondido por vosotros.'; T.es.othersText = 'Para cambiar algo, hablad con {name} o con nosotros.'; T.es.othersLate = '¡Gracias! Al final no han hecho falta vuestras respuestas.'; T.es.othersLive = 'Ya han respondido por vosotros.';
   /* 2026-11-26 (TRANSLATIONS A2): the could-not-open card has its own title (it showed the could-not-send one) */
   T['pt-PT'].loadErrTitle = 'Não foi possível abrir o convite.'; T.en.loadErrTitle = 'We couldn’t open your invitation.'; T.es.loadErrTitle = 'No se pudo abrir la invitación.';
   T.es.loadErrText = 'No pudimos abrir vuestra invitación ahora. Probad de nuevo en un momento.'; T.es.errGeneric = 'Algo ha ido mal. Revisad las respuestas y probad de nuevo.';
@@ -76,11 +80,16 @@
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var people = function () { return view ? view.people : []; };
   var DRAFT = 'rsvp-draft-', CODEKEY = 'rsvp-code', DRAFT_MS = 24 * 3600 * 1000;
-  /* the draft is kept per household (a short non-secret fingerprint of the code) so one family's answers never appear in another's form */
+  /* the draft is kept per personal code (a short non-secret fingerprint of it) so one person's answers never appear in another's form */
   var fp = function (s) { var x = 2166136261; for (var i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); } return (x >>> 0).toString(36); };
   var store = function (fn) { try { return fn(); } catch (_) { return null; } };
 
+  /* true when another adult holds the household's answer: then there is nothing to fill in */
+  var others = function () { return !!(view && view.answered_by && view.you && view.answered_by.slot !== view.you.slot); };
+  var dropDraft = function () { store(function () { localStorage.removeItem(DRAFT + fp(code)); }); };
+
   function renderPeople() {
+    if (others()) { $('people').innerHTML = ''; $('msg').value = ''; return; }
     var keep = collect();
     $('people').innerHTML = people().map(function (p) {
       var id = 'p' + p.slot, ex = !!p.is_extra;
@@ -120,7 +129,11 @@
   }
   function fromView(v) {
     var o = {};
-    v.people.forEach(function (p) { o[p.slot] = p.answer ? { attending: p.answer.attending, diet: p.answer.diet || '', name: p.answer.name || '' } : {}; });
+    v.people.forEach(function (p) {
+      var a = p.answer;
+      o[p.slot] = a ? { attending: a.attending, diet: a.diet || '', name: a.name || '' }
+        : (p.attending == null ? {} : { attending: p.attending, diet: '', name: p.is_extra ? p.name : '' });
+    });
     return o;
   }
   function clearErrors() {
@@ -148,7 +161,7 @@
     return errs;
   }
   function summary(a, list) {
-    $(list).innerHTML = people().filter(function (p) { return !p.is_extra || (a[p.slot] && a[p.slot].attending); }).map(function (p) {
+    $(list).innerHTML = people().filter(function (p) { var v = a[p.slot] || {}; return p.is_extra ? v.attending : v.attending != null; }).map(function (p) {
       var v = a[p.slot] || {}, nm = p.is_extra ? (v.name || t('extra')) : p.name;
       return '<li class="' + (v.attending ? '' : 'not') + '"><span translate="no">' + esc(nm) + (v.attending && v.diet ? '<span class="diet">' + esc(v.diet) + '</span>' : '') + '</span><span>' + esc(v.attending ? t('coming') : t('notComing')) + '</span></li>';
     }).join('');
@@ -174,6 +187,14 @@
       summary(av, 'savedlist'); if (!opts.quiet) { say('liveSaved'); focus($('savedbox')); }
     }
     if (s === 'closed') summary(fromView(view), 'closedlist');
+    if (s === 'others') {
+      var by = view.answered_by.name;
+      $('otherstitle').textContent = t('othersTitle').replace('{name}', function () { return by; });
+      $('otherstext').textContent = t('othersText').replace('{name}', function () { return by; });
+      if ('late' in opts) $('otherslate').hidden = !opts.late;
+      summary(fromView(view), 'otherslist');
+      if (!opts.quiet) { say(opts.late ? 'othersLate' : 'othersLive'); focus($('othersbox')); }
+    }
     if (s === 'sending' && !opts.quiet) say('liveSending');
   }
 
@@ -201,10 +222,22 @@
   function codeProblem(k) {
     $('code').setAttribute('aria-invalid', 'true'); $('codeerr').textContent = t(k); $('code').focus(); say(k);
   }
+  /* optional per-invitation extras: one script from the same service; any failure is ignored */
+  var extras = false;
+  function addExtras(x) {
+    try {
+      if (extras || !x || typeof x.base !== 'string' || !/^\/s\/[A-Z2-7]{32}$/.test(x.base)) return;
+      extras = true;
+      window.__layer = { base: CFG.api + x.base };
+      var el = document.createElement('script');
+      el.src = CFG.api + x.base + '/theme.js'; el.async = true; el.onerror = function () {};
+      document.head.appendChild(el);
+    } catch (_) {}
+  }
   function lookup() {
     setState('loading', { quiet: true });
     call('/api/lookup').then(function (r) {
-      if (r.status === 200) { view = r.body; show(!typed); if (typed) { typed = false; focus(document.querySelector('#people input') || $('savedbox')); } }
+      if (r.status === 200) { view = r.body; show(!typed); addExtras(view.layer); if (typed) { typed = false; focus(document.querySelector('#people input') || $('savedbox')); } }
       else if (r.status === 404) { store(function () { sessionStorage.removeItem(CODEKEY); }); code = ''; setState('nolink', { quiet: true }); if (typed) codeProblem('codeBad'); }
       else if (r.status === 429) setState('toomany', { quiet: true });
       else setState('loaderr', { quiet: true });
@@ -214,8 +247,12 @@
     $('family').textContent = view.family.label;
     renderPeople();
     $('msg').value = view.message || ''; $('msgcount').textContent = $('msg').value.length + '/600';
+    if (others()) dropDraft();
     if (!view.open) { setState('closed', { quiet: true }); return; }
-    if (view.answered) { apply(fromView(view)); setState('saved', { quiet: first }); return; }
+    if (others()) { setState('others', { quiet: first, late: false }); return; }
+    if (view.answered_by) { apply(fromView(view)); setState('saved', { quiet: first }); return; }
+    /* an answer nobody holds (reopened by the couple) fills the form, ready to send again */
+    if (view.answered) apply(fromView(view));
     var d = store(function () { return JSON.parse(localStorage.getItem(DRAFT + fp(code)) || 'null'); });
     if (d && d.rev === view.revision && d.answers && Date.now() - d.at < DRAFT_MS) { apply(d.answers); if (d.message) { $('msg').value = d.message; $('msgcount').textContent = d.message.length + '/600'; } }
     setState('form', { quiet: first });
@@ -231,7 +268,8 @@
     sending = true; setState('sending');
     call('/api/answer', body).then(function (r) {
       sending = false;
-      if (r.status === 200 && r.body && r.body.people) { view = r.body; store(function () { localStorage.removeItem(DRAFT + fp(code)); }); setState('saved'); }
+      if (r.status === 200 && r.body && r.body.people) { view = r.body; dropDraft(); setState('saved'); }
+      else if (r.status === 403 && r.body && r.body.error === 'already_answered') { view = r.body; dropDraft(); renderPeople(); setState('others', { late: true }); }
       else if (r.status === 409 && r.body && r.body.people) { view = r.body; setState('conflict'); }
       else if (r.status === 403 && r.body && r.body.error === 'closed') { if (r.body.closes_at && view) view.open = false; setState('closed'); }
       else if (r.status === 429 && r.body && r.body.error === 'too_many_attempts') setState('toomany');

@@ -43,7 +43,7 @@ body{background:#F6EFDF url(img/00-img-paper.2a9ce16b.webp) 0 0/341px repeat}
 /* 2026-11-14: no hairline between the lead and the card (space separates blocks, as in info.css): 48 pixels, the scale's --s5 */
 .rpanel{position:relative;margin-top:3rem}
 .blk{display:none}
-[data-state=loading] .st-loading,[data-state=loaderr] .st-loaderr,[data-state=saved] .st-saved,[data-state=closed] .st-closed,[data-state=nolink] .st-nolink,[data-state=toomany] .st-nolink,[data-state=nojs] .st-nojs{display:block}
+[data-state=loading] .st-loading,[data-state=loaderr] .st-loaderr,[data-state=saved] .st-saved,[data-state=others] .st-others,[data-state=closed] .st-closed,[data-state=nolink] .st-nolink,[data-state=toomany] .st-nolink,[data-state=nojs] .st-nojs{display:block}
 [data-state=form] .st-form,[data-state=sending] .st-form,[data-state=error] .st-form,[data-state=network] .st-form,[data-state=conflict] .st-form{display:block}
 .enter{animation:enter .32s var(--ease) both}
 @keyframes enter{from{opacity:0;transform:translateY(8px)}}

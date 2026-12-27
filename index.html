@@ -54,7 +54,7 @@ if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matche
 <link rel="preload" href="img/linen.29953ec4.webp" as="image" type="image/webp">
 <link rel="stylesheet" href="app.33cc694c.css">
 <link rel="stylesheet" href="info.62c4cb26.css">
-<link rel="stylesheet" href="rsvp.01e47d07.css">
+<link rel="stylesheet" href="rsvp.b97a0bde.css">
 <noscript><style>
 .vh{position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal;display:flex;flex-direction:column;align-items:center;
   font-family:var(--serif);font-weight:600;color:var(--az-ink);font-size:11.2cqw;line-height:1.05;letter-spacing:.04em;text-transform:uppercase}
@@ -380,6 +380,18 @@ document.getElementById('seal').addEventListener('click', function(){ if (window
       </div>
     </div>
 
+    <!-- answered by someone else in the household: who is coming, and nothing to fill in -->
+    <div class="blk st-others" id="othersbox" tabindex="-1">
+      <div class="card">
+        <i class="tile" aria-hidden="true"></i>
+        <h3 class="serif" id="otherstitle" data-fake></h3>
+        <p id="otherslate" data-i18n="othersLate" data-fake hidden>Obrigado! As vossas respostas já não foram precisas.</p>
+        <ul class="saved-list" id="otherslist"></ul>
+        <p id="otherstext" data-fake></p>
+        <div class="row"><a class="btn solid wa" href="https://wa.me/351918144501" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4.5 19.5l1.2-3.6A7.5 7.5 0 1 1 8.4 18.6z"/></svg><span class="rvh">WhatsApp: </span><span translate="no">Tomás</span></a><a class="btn wa" href="https://wa.me/351912769186" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4.5 19.5l1.2-3.6A7.5 7.5 0 1 1 8.4 18.6z"/></svg><span class="rvh">WhatsApp: </span><span translate="no">Maya</span></a></div>
+      </div>
+    </div>
+
     <!-- closed -->
     <div class="blk st-closed">
       <div class="card">
@@ -463,7 +475,7 @@ document.getElementById('seal').addEventListener('click', function(){ if (window
 
 <script src="app.068f996d.js"></script>
 <script src="info.f3164999.js"></script>
-<script src="rsvp.ca468098.js"></script>
+<script src="rsvp.201bd8da.js"></script>
 <script type="module" src="v17/opening.js?v=20261115d"></script>
 </body>
 </html>
